@@ -313,9 +313,9 @@ function drawSankey(el,sk){
   sk.links.forEach(([a,b,v])=>{N[a].out+=v;N[b].in+=v});
   const ns=Object.values(N);ns.forEach(n=>n.v=Math.max(n.in,n.out));
   const cols=Math.max(...ns.map(n=>n.col))+1,H=sk.h||300;
-  const sp=(W-ml-rm-nw)/Math.max(1,cols-1),maxc=Math.max(6,Math.floor((Math.min(sp,rm+40)-nw-8)/6));
+  const sp=(W-ml-rm-nw)/Math.max(1,cols-1),mc=n=>Math.max(6,Math.floor(((n.col===cols-1?rm:sp)-nw-8)/6.2));
   const g2=v=>Number(v).toLocaleString("es-ES",{useGrouping:"always",maximumFractionDigits:0});
-  ns.forEach(n=>{const L=[];let cur="";n.n.split(" ").forEach(w=>{if(cur&&(cur+" "+w).length>maxc){L.push(cur);cur=w}else cur=cur?cur+" "+w:w});L.push(cur);n.L=L;n.lh=(L.length+1)*12.5+4});
+  ns.forEach(n=>{const L=[],maxc=mc(n);let cur="";n.n.split(" ").forEach(w=>{if(cur&&(cur+" "+w).length>maxc){L.push(cur);cur=w}else cur=cur?cur+" "+w:w});L.push(cur);n.L=L;n.lh=(L.length+1)*12.5+4});
   const colNodes=c=>ns.filter(n=>n.col===c);
   let k=Infinity;
   for(let c=0;c<cols;c++){const a=colNodes(c);k=Math.min(k,(H-gap*(a.length-1))/a.reduce((s,n)=>s+n.v,0))}
