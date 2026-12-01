@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1f3864">
+<title>Resultados trimestrales · Seguimiento</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f4f5f7;--card:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--ink3:#8a8984;--line:#e4e3df;--accent:#1f3864;
+  --s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--s4:#eda100;--s5:#e87ba4;--s6:#008300;--s7:#6250d6;--s8:#e34948;--other:#a6a6a6;
+  --ok:#1baf7a;--warn:#eda100;--bad:#e34948;--okbg:#e3f6ee;--warnbg:#fdf3dc;--badbg:#fce6e6;--okt:#0b7350;--warnt:#8a5d00;--badt:#b02a29;
+}
+@media (prefers-color-scheme:dark){:root{
+  color-scheme:dark;
+  --bg:#111110;--card:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--ink3:#8f8e86;--line:#2e2e2c;--accent:#8fb4ef;
+  --s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--s5:#d55181;--s6:#0ca30c;--s7:#9085e9;--s8:#e66767;--other:#6e6d68;
+  --ok:#199e70;--warn:#c98500;--bad:#e66767;--okbg:#14302a;--warnbg:#33290f;--badbg:#3a1c1c;--okt:#4fd1a1;--warnt:#f0b84a;--badt:#f08a8a;
+}}
+*{box-sizing:border-box}
+html,body{overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;padding-bottom:40px}
+header{background:#1f3864;color:#fff;padding:16px 16px 12px}
+header h1{margin:0;font-size:21px}
+header p{margin:4px 0 0;font-size:12.5px;opacity:.85}
+.apps{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.apps a{color:#fff;text-decoration:none;font-size:12.5px;padding:5px 10px;border-radius:14px;border:1px solid rgba(255,255,255,.35)}
+.apps a.on{background:#fff;color:#1f3864;font-weight:700}
+nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding:8px 10px;scrollbar-width:none}
+nav button{flex:0 0 auto;font:inherit;font-size:13.5px;color:var(--ink2);padding:7px 12px;border-radius:16px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+nav button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+@media (prefers-color-scheme:dark){nav button.on{color:#111}}
+main{max-width:1100px;margin:0 auto;padding:12px}
+.grid{display:grid;gap:12px}.grid>*{min-width:0}
+@media(min-width:860px){.g2{grid-template-columns:1fr 1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.card h2{margin:0 0 2px;font-size:16px}
+.card .sub{margin:0 0 10px;font-size:12.5px;color:var(--ink2)}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink3);margin-bottom:4px}
+.chart{position:relative;height:290px}
+.now{margin:10px 0 0;padding:9px 11px;border-radius:9px;background:var(--bg);font-size:13.5px}
+.now b{color:var(--accent)}
+details{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
+summary{cursor:pointer;font-weight:600;font-size:13.5px;color:var(--accent);list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸ "}details[open] summary::before{content:"▾ "}
+.how{font-size:13px;color:var(--ink2)}.how dt{font-weight:700;color:var(--ink);margin-top:8px}.how dd{margin:2px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:700px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.kpi{background:var(--bg);border-radius:12px;padding:10px 12px}
+.kpi b{display:block;font-size:21px}.kpi span{font-size:12px;color:var(--ink2)}.kpi small{display:block;font-size:11px;color:var(--ink3)}
+.verd{border-left:5px solid var(--warn);padding:10px 12px;border-radius:10px;background:var(--warnbg)}
+.verd.ok{border-color:var(--ok);background:var(--okbg)}.verd.bad{border-color:var(--bad);background:var(--badbg)}
+.verd h3{margin:0 0 4px;font-size:15.5px}.verd p{margin:0;font-size:13.5px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--ink2);margin:6px 0 10px}
+.pill{display:inline-flex;gap:4px;align-items:center;font-size:12px;font-weight:700;padding:2px 9px;border-radius:10px;white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--okt)}.pill.warn{background:var(--warnbg);color:var(--warnt)}.pill.bad{background:var(--badbg);color:var(--badt)}
+.check{list-style:none;margin:0;padding:0}
+.check li{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.check li:last-child{border-bottom:0}
+.check li b{font-size:14px}
+.check li p{grid-column:2;margin:0;color:var(--ink2);font-size:13px}
+.note{font-size:13px;color:var(--ink2)}.note li{margin:4px 0}
+.cal{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.evt{background:var(--bg);border-radius:10px;padding:9px 11px;font-size:13px}
+.evt b{display:block;font-size:14px}.evt .d{font-size:20px;font-weight:700;color:var(--accent)}
+.hint{font-size:12px;color:var(--ink3)}
+input,select,button.b,textarea{font:inherit;font-size:14px;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button.b{cursor:pointer}button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+@media (prefers-color-scheme:dark){button.primary{color:#111}}
+.form{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:700px){.form{grid-template-columns:repeat(4,1fr)}}
+.form label{font-size:12px;color:var(--ink2)}.form input{width:100%;margin-top:2px}
+.form input.filled{border-color:var(--ok);background:var(--okbg)}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--ink2);font-size:14px}
+.drop.over{border-color:var(--accent);background:var(--bg)}
+.hits{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.hit{padding:8px 10px;border-bottom:1px solid var(--line);font-size:12.5px}
+.hit .ln{color:var(--ink2);word-break:break-word}
+.hit .lab{font-weight:700;font-size:11px;color:var(--accent);text-transform:uppercase;letter-spacing:.03em}
+.chip{display:inline-block;margin:4px 4px 0 0;padding:3px 8px;border-radius:12px;border:1px solid var(--s1);color:var(--s1);font-size:12.5px;font-weight:600;cursor:pointer;background:transparent}
+.chip:active{background:var(--s1);color:#fff}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:11.5px;color:var(--ink2)}
+.steps{counter-reset:p;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:p;position:relative;padding:8px 0 8px 36px;border-bottom:1px solid var(--line);font-size:13.5px}
+.steps li::before{content:counter(p);position:absolute;left:0;top:8px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;display:grid;place-items:center;font-size:13px}
+@media (prefers-color-scheme:dark){.steps li::before{color:#111}}
+.steps li b{display:block}
+footer{max-width:1100px;margin:16px auto 0;padding:0 14px;font-size:12px;color:var(--ink3)}
+.hidden{display:none}
+.emp{padding:10px 0;border-top:1px solid var(--line);cursor:pointer}.emp:active{background:var(--bg)}
+</style>
+</head>
+<body>
+<header>
+  <h1>📊 Resultados trimestrales</h1>
+  <p>Lo importante de cada informe, si cambia la tesis y qué vigilar · Actualizado el 1 de diciembre de 2026 · No es asesoramiento financiero</p>
+  <div class="apps"><a href="../">🧮 Calculadora</a><a href="../dividendos/">💶 Dividendos</a><a class="on" href="./">📊 Resultados</a></div>
+</header>
+<nav id="tabs"></nav>
+<main id="main" class="grid"></main>
+<footer>Fuentes en cada ficha. Cifras de empresas en su moneda y en millones salvo indicación. Gráficos con Chart.js. Herramienta personal: verifica las cifras en la web de relación con inversores de cada empresa antes de decidir.</footer>
+
+<script>
+// =====================================================================
+//  FICHAS DE RESULTADOS — para añadir una empresa, copia una ficha y cambia los datos
+// =====================================================================
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const S=()=>["--s1","--s2","--s3","--s4","--s5","--s6","--s7"].map(css);
+const nf=(x,d=0)=>Number(x).toLocaleString("es-ES",{minimumFractionDigits:d,maximumFractionDigits:d});
+const grid=()=>({color:css("--line")});
+const noGrid={display:false};
+// plugin: línea horizontal de referencia
+const refLine=(v,txt,color)=>({id:"ref"+v,afterDatasetsDraw(ch){const y=ch.scales.y,a=ch.chartArea,c=ch.ctx,py=y.getPixelForValue(v);c.save();c.strokeStyle=color||css("--ink2");c.setLineDash([5,4]);c.beginPath();c.moveTo(a.left,py);c.lineTo(a.right,py);c.stroke();c.fillStyle=color||css("--ink2");c.font="11px sans-serif";c.fillText(txt,a.left+4,py-4);c.restore()}});
+// plugin: etiquetas de valor encima de barras/puntos
+const valLabels=(fmt,ds=null)=>({id:"vl",afterDatasetsDraw(ch){const c=ch.ctx;c.save();c.font="bold 11px sans-serif";c.fillStyle=css("--ink2");c.textAlign="center";ch.data.datasets.forEach((d,i)=>{if(ds!==null&&!ds.includes(i))return;const m=ch.getDatasetMeta(i);if(m.hidden)return;m.data.forEach((p,j)=>{const v=d.data[j];if(v==null)return;const horiz=ch.options.indexAxis==="y";if(horiz){c.textAlign="left";c.fillText(fmt(v,i,j),p.x+5,p.y+4)}else c.fillText(fmt(v,i,j),p.x,p.y-6)})});c.restore()}});
+
+const FICHAS=[
+// ------------------------------------------------------------------ MICRON
+{id:"MU",corto:"Micron",nombre:"Micron Technology",ticker:"MU",mercado:"Nasdaq · 🇺🇸 EE. UU.",sector:"Semiconductores · memoria (DRAM, HBM, NAND)",
+ periodo:"4.º trimestre fiscal 2026 (jun-ago 2026) · año fiscal cerrado el 3/9/2026",publicado:"30/09/2026",
+ doc:"Has enviado el informe de Savest Research del 3.er trimestre fiscal (mar-may 2026). La ficha usa además los resultados oficiales del 4.º trimestre, que ya estaban publicados.",
+ veredicto:{sem:"warn",titulo:"Negocio en máximos históricos · tesis cíclica: vigilar",
+  texto:"Los resultados son extraordinarios y superan las previsiones, pero el crecimiento trimestral se está frenando (+31% → +13% previsto) y los márgenes del 87% son de pico de ciclo. En cíclicas, un PER bajo en el pico suele ser una trampa. No encaja en la estrategia de dividendo (0,09%) y su beta (~2,4) duplica la volatilidad del mercado."},
+ kpis:[["54.229 M$","Ingresos T4","+379% interanual"],["87,0%","Margen bruto (ajustado)","45,7% hace un año"],["33.199 M$","Caja libre T4","803 M$ hace un año"],["68.300 M$","Caja neta","sin deuda neta"],
+       ["61.500 M$","Guía T1 fiscal 2027","±1.500 M$; +13% trimestral"],["≈9,3x","PER (beneficio 12 meses)","precio 690 $ a 30/11"],["≈2,4","Beta","muy volátil"],["0,09%","Rentabilidad por dividendo","0,15 $/trimestre"]],
+ checklist:[
+  {e:"ok",t:"Crecimiento de ingresos",p:"Récord: 54.229 M$ (+31% frente al trimestre anterior y +379% frente al mismo trimestre de 2025). Todas las divisiones crecen."},
+  {e:"warn",t:"¿Se frena el crecimiento?",p:"La guía del T1 fiscal 2027 (61.500 M$) implica +13% trimestral, frente al +31% del T4. El beneficio por acción ajustado pasaría de +33% a +14%. Sigue creciendo, pero más despacio."},
+  {e:"warn",t:"Márgenes en máximos (pico de ciclo)",p:"Margen bruto del 87% en el T4 y guía del 86,25%: primera bajada prevista. En memoria, cuando el margen empieza a girar, la cotización suele anticiparlo."},
+  {e:"ok",t:"Caja y balance",p:"Caja libre de 33.199 M$ en un trimestre, 73.450 M$ en caja e inversiones frente a 5.180 M$ de deuda. Riesgo financiero muy bajo."},
+  {e:"ok",t:"Contratos a largo plazo",p:"26 acuerdos estratégicos que estima en más del 35% de sus ingresos hasta 2030, con 32.000 M$ de compromisos de clientes. Reduce (no elimina) la ciclicidad."},
+  {e:"warn",t:"Inversión creciente",p:"Capex de 27.370 M$ en el año fiscal 2026 y previsión al alza para 2027. Si la demanda de IA se modera, el exceso de capacidad hunde precios."},
+  {e:"bad",t:"Valoración engañosa",p:"PER ≈9 con beneficios de pico. La acción cayó un 27% entre el 30/10 y el 27/11 sin malos resultados: el mercado ya descuenta que el ciclo madure."}],
+ calidad:[
+  "El PDF es un análisis de terceros (Savest Research, Nigeria), no un documento de Micron, y declara que un empleado tiene acciones.",
+  "Tiene incoherencias: la tabla da 45.702 M$ de caja operativa y el texto 25.390 M$ (el dato oficial del trimestre es 25.388 M$); dice que Automoción «sube» al 11,18% desde el 12,12%, que es una bajada.",
+  "Está desfasado: es el trimestre de marzo a mayo. El 30 de septiembre se publicó el T4, con cifras mejores, y el 17 de diciembre llega el T1 fiscal 2027.",
+  "Micron tiene año fiscal propio (termina a final de agosto/principio de septiembre): su «T3 2026» no es el tercer trimestre natural."],
+ herramienta:"Micron no está en el Ibex, así que no entra en el Radar ni en el semáforo del Excel (sus notas son percentiles dentro del Ibex y una empresa de EE. UU. las distorsionaría). Queda aquí en seguimiento. Micron forma parte del índice de semiconductores (SOX) de tu panel de mercados: su caída de noviembre va en la misma línea que el giro bajista del SOX que marcaba el Excel.",
+ fuentes:[["Micron: resultados T4 y año fiscal 2026 (30/09/2026)","https://finviz.com/news/397277/micron-technology-inc-reports-record-fiscal-fourth-quarter-and-full-year-2026-results"],["Micron: comentarios preparados T4 2026","https://s25.q4cdn.com/621799436/files/doc_financials/2026/q4/Q4-FY26-Prepared-Remarks.pdf"],["Benzinga: consenso T4","https://www.benzinga.com/node/62093596"],["Google Finance: cotización, PER y beta (30/11/2026)","https://www.google.com/finance/quote/MU:NASDAQ"],["Fecha T1 fiscal 2027 (17/12/2026)","https://www.quiverquant.com/news/Micron+Technology+Announces+Date+for+Fiscal+First+Quarter+2026+Earnings+Conference+Call"],["PDF enviado: Savest Research, T3 fiscal 2026","#"]],
+ charts:[
+  {tag:"Barras agrupadas",t:"Mismo trimestre, un año después",sub:"Ingresos (M$). Azul: año fiscal 2025. Naranja: año fiscal 2026. Compara cada trimestre con el mismo del año anterior.",
+   cfg:()=>({type:"bar",data:{labels:["T3 (mar-may)","T4 (jun-ago)"],datasets:[{label:"Año fiscal 2025",data:[9301,11315],backgroundColor:css("--s1"),borderRadius:4},{label:"Año fiscal 2026",data:[41456,54229],backgroundColor:css("--s2"),borderRadius:4}]},
+    options:{plugins:{legend:{position:"bottom"}},scales:{y:{beginAtZero:true,ticks:{callback:v=>nf(v/1000)+" mil M$"},grid:grid()},x:{grid:noGrid}}},plugins:[valLabels(v=>nf(v/1000,1)+"k")]}),
+   lectura:"<b>Lectura:</b> en el T3 los ingresos se multiplicaron por 4,5 y en el T4 por 4,8. Comparar con el mismo trimestre del año anterior (interanual) evita confundir crecimiento con estacionalidad.",
+   como:["Dos barras por trimestre que parten de cero: una del año pasado y otra de este.","Mira cuántas veces cabe la barra azul en la naranja: eso es el crecimiento interanual.","Comparar trimestres distintos (T4 de 2026 con T3 de 2026) mezcla crecimiento y estacionalidad; para eso está el gráfico siguiente."]},
+  {tag:"Líneas",t:"¿Se frena? Crecimiento trimestre a trimestre",sub:"Ingresos (M$) de los dos últimos trimestres y la guía de la empresa para el siguiente (punteado).",
+   cfg:()=>({type:"line",data:{labels:["T3 f2026","T4 f2026","T1 f2027 (guía)"],datasets:[{label:"Ingresos",data:[41456,54229,61500],borderColor:css("--s1"),backgroundColor:css("--s1"),borderWidth:2.5,pointRadius:6,segment:{borderDash:c=>c.p1DataIndex===2?[6,5]:undefined},tension:0}]},
+    options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>" "+nf(c.raw)+" M$"}}},scales:{y:{min:35000,max:66000,ticks:{callback:v=>nf(v/1000)+" mil M$"},grid:grid()},x:{grid:noGrid}}},
+    plugins:[{id:"pct",afterDatasetsDraw(ch){const c=ch.ctx,m=ch.getDatasetMeta(0).data;c.save();c.font="bold 12px sans-serif";c.fillStyle=css("--s2");c.textAlign="center";[["+31%",0,1],["+13% previsto",1,2]].forEach(([t,a,b])=>c.fillText(t,(m[a].x+m[b].x)/2-18,(m[a].y+m[b].y)/2-16));c.restore()}}]}),
+   lectura:"<b>Lectura:</b> la pendiente se suaviza: +31% del T3 al T4 y +13% previsto para el T1. Sigue subiendo, pero el mercado mira la aceleración, no solo el nivel.",
+   como:["Puntos unidos en orden: la inclinación del tramo es la velocidad de crecimiento.","Un tramo menos empinado que el anterior = crecimiento que se frena, aunque la cifra siga subiendo.","El tramo punteado es una previsión de la propia empresa (guía), no un dato real."]},
+  {tag:"Barras apiladas",t:"¿De dónde salen los ingresos?",sub:"Ingresos por unidad de negocio (M$).",
+   cfg:()=>{const c=S();return {type:"bar",data:{labels:["T4 f2025","T3 f2026","T4 f2026"],datasets:[["Nube (hiperescalares)",[4543,13769,16283]],["Centro de datos",[1577,11524,18002]],["Móvil y PC",[3760,11521,13114]],["Automoción e industria",[1434,4634,6824]]].map(([l,d],i)=>({label:l,data:d,backgroundColor:c[i],borderColor:css("--card"),borderWidth:{top:2}}))},
+    options:{plugins:{legend:{position:"bottom",labels:{boxWidth:12}},tooltip:{mode:"index",callbacks:{label:x=>` ${x.dataset.label}: ${nf(x.raw)} M$`}}},scales:{x:{stacked:true,grid:noGrid},y:{stacked:true,ticks:{callback:v=>nf(v/1000)+" mil M$"},grid:grid()}}}}},
+   lectura:"<b>Lectura:</b> centro de datos pasa de 1.577 a 18.002 M$ (×11) y ya es la mayor división (33%). Junto con nube, el 63% de los ingresos depende de la inversión en IA.",
+   como:["Cada columna es un trimestre; su altura total son los ingresos.","Cada color es una división: mira qué tramo crece más.","Solo el tramo de abajo empieza en cero; para comparar uno del medio, toca la barra y lee el número."]},
+  {tag:"Líneas",t:"Margen bruto: ¿estamos en el pico?",sub:"Margen bruto contable (%). El último punto es la guía de la empresa.",
+   cfg:()=>({type:"line",data:{labels:["T3 f2025","T4 f2025","T3 f2026","T4 f2026","T1 f2027 (guía)"],datasets:[{label:"Margen bruto",data:[37.7,44.7,84.6,86.8,85.95],borderColor:css("--s3"),backgroundColor:css("--s3"),borderWidth:2.5,pointRadius:5,segment:{borderDash:c=>c.p1DataIndex===4?[6,5]:undefined}}]},
+    options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>" "+nf(c.raw,1)+"%"}}},scales:{y:{min:0,max:100,ticks:{callback:v=>v+"%"},grid:grid()},x:{grid:noGrid}}},plugins:[valLabels(v=>nf(v,1)+"%")]}),
+   lectura:"<b>Lectura:</b> de vender con un 38% de margen a un 87%: subida de precios de la memoria por escasez. La guía (85,95%) es la primera bajada. En empresas cíclicas, el giro del margen es la señal que más pronto avisa del cambio de ciclo.",
+   como:["Cada punto es el % de las ventas que queda tras pagar la fabricación.","Una línea que se aplana o gira hacia abajo tras una gran subida es típica de pico de ciclo.","Un margen alto no es malo; lo peligroso es pagar la acción como si fuera a durar siempre."]},
+  {tag:"Barras agrupadas",t:"Caja que genera y caja que invierte",sub:"Millones de $ por trimestre: caja de explotación, inversión en fábricas (capex) y caja libre (lo que queda).",
+   cfg:()=>({type:"bar",data:{labels:["T4 f2025","T3 f2026","T4 f2026"],datasets:[{label:"Caja de explotación",data:[5730,25388,43973],backgroundColor:css("--s1"),borderRadius:4},{label:"Inversión (capex)",data:[4927,7084,10774],backgroundColor:css("--s2"),borderRadius:4},{label:"Caja libre",data:[803,18304,33199],backgroundColor:css("--s3"),borderRadius:4}]},
+    options:{plugins:{legend:{position:"bottom",labels:{boxWidth:12}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${nf(c.raw)} M$`}}},scales:{y:{beginAtZero:true,ticks:{callback:v=>nf(v/1000)+" mil"},grid:grid()},x:{grid:noGrid}}}}),
+   lectura:"<b>Lectura:</b> hace un año la inversión se comía casi toda la caja (le quedaban 803 M$). Ahora genera 33.199 M$ libres en un trimestre aunque invierte el doble. Eso es lo que financia recompras y su enorme caja neta.",
+   como:["Tres barras por trimestre que parten de cero: entra (azul), se invierte (naranja), sobra (verde).","Verde ≈ azul − naranja. Si la naranja se acerca a la azul, la empresa apenas genera caja libre.","La caja libre es más difícil de maquillar que el beneficio contable."]},
+  {tag:"Barras horizontales",t:"Sorpresa frente a lo que esperaba el mercado",sub:"% por encima del consenso de analistas. Las sorpresas se están estrechando.",
+   cfg:()=>({type:"bar",data:{labels:["Ingresos","Beneficio por acción"],datasets:[{label:"T3 f2026",data:[15.7,21.2],backgroundColor:css("--s1"),borderRadius:4},{label:"T4 f2026",data:[6.9,6.3],backgroundColor:css("--s2"),borderRadius:4}]},
+    options:{indexAxis:"y",plugins:{legend:{position:"bottom"},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: +${nf(c.raw,1)}%`}}},scales:{x:{beginAtZero:true,max:26,ticks:{callback:v=>"+"+v+"%"},grid:grid()},y:{grid:noGrid}}},plugins:[valLabels(v=>"+"+nf(v,1)+"%")]}),
+   lectura:"<b>Lectura:</b> en el T3 batió por un 16-21%; en el T4, por un 6-7%. Los analistas ya han subido sus previsiones: cada vez es más difícil sorprender, y la acción subió poco tras el T4.",
+   como:["Cada barra es cuánto superó la empresa la previsión media de los analistas (consenso).","Barras que encogen = expectativas que alcanzan a la realidad.","Batir previsiones no garantiza subidas: si ya se esperaba, el precio no reacciona."]},
+  {tag:"Barra de rango",t:"¿Dónde está el precio en su rango de 52 semanas?",sub:"Mínimo y máximo de los últimos 12 meses ($) con el precio a 30/11/2026 (rombo) y el de 30/10 (círculo).",
+   cfg:()=>({data:{labels:["Rango 52 semanas"],datasets:[{type:"bar",label:"Mín-máx 52 semanas",data:[[221.69,1255]],backgroundColor:css("--s1")+"55",borderRadius:4,barPercentage:.5},{type:"scatter",label:"30/11: 690 $",data:[{x:690.46,y:"Rango 52 semanas"}],pointStyle:"rectRot",pointRadius:10,backgroundColor:css("--s2"),borderColor:css("--card"),borderWidth:2},{type:"scatter",label:"30/10: 885 $",data:[{x:884.74,y:"Rango 52 semanas"}],pointRadius:7,backgroundColor:css("--ink3"),borderColor:css("--card"),borderWidth:2}]},
+    options:{indexAxis:"y",plugins:{legend:{position:"bottom",labels:{boxWidth:12}},tooltip:{callbacks:{label:c=>c.dataset.type==="bar"?" 221,69 $ – 1.255 $":" "+c.dataset.label}}},scales:{x:{min:150,max:1300,ticks:{callback:v=>v+" $"},grid:grid()},y:{type:"category",grid:noGrid}}}}),
+   lectura:"<b>Lectura:</b> cotiza un 45% por debajo de su máximo pese a que los beneficios siguen subiendo. Es el comportamiento típico de una cíclica: el precio se adelanta al ciclo.",
+   como:["La barra va del precio mínimo al máximo del último año; los puntos son precios concretos.","Cerca del extremo derecho = cara respecto a su historia reciente; del izquierdo, lo contrario.","No dice si está barata: compara siempre con la evolución de beneficios y márgenes."]}
+ ]},
+// ------------------------------------------------------------------ MERLIN
+{id:"MRL",corto:"Merlin",nombre:"Merlin Properties",ticker:"MRL.MC",mercado:"Ibex 35 · 🇪🇸 España",sector:"SOCIMI · oficinas, centros comerciales, logística y centros de datos",
+ periodo:"Presentación «Addressing Market Concerns» (noviembre 2026) · datos de cartera a 9M26",publicado:"Noviembre 2026",
+ doc:"No es un informe de resultados: es la respuesta de la dirección a cuatro preocupaciones del mercado. Las cifras de 9M26 ya están en tu Excel (hoja Ajustes_PDF).",
+ veredicto:{sem:"ok",titulo:"Preocupaciones acotadas · el riesgo regulatorio baja tras el 29-N",
+  texto:"El decreto de centros de datos se aprobó el 20/11, pero el PP, que ha ganado las elecciones con mayoría junto a Vox, anunció que lo derogaría. El peor caso que calcula Merlin cuesta un 7,2% del plan. CoreWeave pesa un 8,6% de las rentas y su peso se diluye con el tiempo. Sin vencimientos relevantes de deuda hasta 2030. Lo que queda por vigilar es la ejecución del plan de 7.700 M€ y que el LTV subirá durante la construcción."},
+ kpis:[["8,6%","Rentas de CoreWeave","1.er semestre 2026"],["704 MW","Plan MEGA","3 fases, 2027-2031"],["7.671 M€","Inversión del plan","rentabilidad bruta 14,7%"],["24,9%","LTV a 30/09/2026","objetivo < 35% al estabilizar"],
+       ["2030","Primer vencimiento relevante","refinanciados 3.292 M€"],["2,7% → 3,8%","Coste medio de la deuda","2025 → 2030e"],["4,0x → 5,0x","Rentas / intereses","2025 → 2030e"],["0,20 €","Dividendo a cuenta","pago 10/12/2026"]],
+ checklist:[
+  {e:"ok",t:"1. Real decreto de centros de datos",p:"Aprobado el 20/11 por el Consejo de Ministros: exige justificar el 80% del consumo con renovables hora a hora (régimen transitorio 60% → 70% en 2029 → 80% en 2032). El PP anunció que lo derogaría y ha ganado las elecciones del 29-N; según Merlin, un nuevo Gobierno podría formarse a principios de enero de 2027."},
+  {e:"ok",t:"Peor caso del decreto, cuantificado",p:"338 MW afectados; habría que añadir baterías y solar por 863 M€ (11,3% de la inversión), de los que 553 M€ no serían recuperables (7,2%). Equivale a 1,2 M€ por MW."},
+  {e:"warn",t:"2. Plan de contingencia (MEGA, 704 MW)",p:"Reubica capacidad hacia Lisboa, Zaragoza y el País Vasco para depender menos de la regulación. 7.671 M€ de inversión con una rentabilidad bruta del 14,7%. El riesgo pasa a ser de ejecución y de plazos (fase III en 2031)."},
+  {e:"warn",t:"3. Concentración en CoreWeave",p:"8,6% de las rentas, pero el 78% de la capacidad de centros de datos en 2026. CoreWeave tiene calificación B+ (bono basura) y su acción llegó a caer un 78% desde máximos. Su peso bajará al 19% de la capacidad en 2031 (se queda en 135 MW). Contratos con garantías y activos realquilables."},
+  {e:"ok",t:"4. Tipos de interés",p:"Refinanciados 3.292 M€: sin vencimientos relevantes hasta 2030 y línea de crédito ampliada de 740 a 1.500 M€. El coste medio sube del 2,7% al 3,8%, pero las rentas se triplican (541 → 1.600 M€) y la cobertura mejora de 4x a 5x."},
+  {e:"warn",t:"El LTV subirá durante la construcción",p:"La deuda bruta llegaría a 8.400 M€ en 2030. Hasta que los centros de datos se revaloricen al estabilizarse, el LTV tenderá a subir desde el 24,9% hacia el objetivo máximo del 35%. En tu Excel, la nota de LTV pasaría de ≈82 a ≈50 con un 35%."}],
+ calidad:[
+  "Documento de la propia empresa: fiable en hechos y contratos, optimista por definición en previsiones (rentas de 2030, rentabilidades del plan).",
+  "Previsiones a 2030-2031 con supuestos de la empresa (nueva deuda, rentas indexadas a inflación, alquiler de toda la capacidad). Trátalas como escenario, no como dato.",
+  "La diapositiva de diversificación muestra 8,6% de exposición a CoreWeave; algún resumen externo la ha leído como 0,4% (que es la categoría «Otros»)."],
+ herramienta:"No cambia las cifras de Ajustes_PDF: esta presentación no trae resultados nuevos y el dato de 9M26 (LTV 24,9%, FFO, AFFO) sigue siendo el último. Merlin ya se mide como SOCIMI (tipo I) con LTV. Cuando publique el año 2026 (previsiblemente a finales de febrero de 2027), actualiza la fila con el buzón de esta página.",
+ fuentes:[["PDF enviado: MERLIN «Addressing Market Concerns» (nov. 2026)","#"],["elDiario.es: el Gobierno aprueba el decreto (20/11/2026)","https://www.eldiario.es/economia/gobierno-aprueba-regulacion-centros-datos-nivel-mundial-no-existe-referencia_1_13679928.html"],["Infobae: calendario de correlación horaria","https://www.infobae.com/america/agencias/2026/11/20/el-gobierno-aprueba-el-decreto-de-centros-de-datos-para-evitar-un-alza-de-5000-millones-en-la-factura/"],["La Nación: resultados del 29-N","https://www.lanacion.com.ar/el-mundo/resultados-en-vivo-de-las-elecciones-en-espana-como-van-las-generales-para-presidente-2026-nid29112026/"],["El Español: el PP derogaría el decreto","https://elespanol.com/invertia/mercados/20261130/indra-solaria-disparan-bolsa-espera-pp-despolitice-empresas-derogue-decreto-centros-datos/1003744477568_0.html"],["Demócrata: CoreWeave = 8,6% de las rentas","https://www.democrata.es/economia/merlin-reduce-al-8-6-su-exposicion-de-ingresos-a-coreweave-y-descarta-impactos-en-sus-centros-de-datos/"],["Estrategias de Inversión: rating B+ de CoreWeave","https://www.estrategiasdeinversion.com/actualidad/noticias/bolsa-espana/jefferies-rebaja-el-precio-objetivo-de-merlin-n-940303"]],
+ charts:[
+  {tag:"Anillo",t:"¿De dónde salen las rentas?",sub:"Rentas anualizadas por tipo de activo a 9M26 (%).",
+   cfg:()=>{const c=S();return {type:"doughnut",data:{labels:["Oficinas","Centros comerciales","Logística","Centros de datos","Otros"],datasets:[{data:[50.2,24.4,14.5,10.5,0.4],backgroundColor:[c[0],c[1],c[2],c[3],css("--other")],borderColor:css("--card"),borderWidth:2}]},
+    options:{cutout:"58%",plugins:{legend:{position:"bottom",labels:{boxWidth:12}},tooltip:{callbacks:{label:x=>` ${x.label}: ${nf(x.raw,1)}%`}}}}}},
+   lectura:"<b>Lectura:</b> los centros de datos son solo el 10,5% de las rentas de hoy, y CoreWeave un 8,6% del total. Las oficinas (50%) siguen siendo el motor. El riesgo CoreWeave es real pero acotado en las rentas actuales; pesa más en el crecimiento futuro.",
+   como:["El anillo entero es el 100% de las rentas; cada porción, un tipo de activo.","Mira el tamaño de cada porción frente al total, no frente a las otras.","Es una foto: no dice cómo cambiará el reparto cuando entren los nuevos centros de datos."]},
+  {tag:"Líneas con referencia",t:"Peso de CoreWeave en la capacidad de centros de datos",sub:"% de los MW instalados alquilados a CoreWeave. Línea discontinua: objetivo de Merlin de no superar el 20% con un solo cliente.",
+   cfg:()=>({type:"line",data:{labels:["2026","2027","2028","2029","2030","2031"],datasets:[{label:"CoreWeave",data:[78,56,56,24,21,19],borderColor:css("--s2"),backgroundColor:css("--s2")+"22",fill:true,borderWidth:2.5,pointRadius:5}]},
+    options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>" "+c.raw+"% de la capacidad"}}},scales:{y:{min:0,max:100,ticks:{callback:v=>v+"%"},grid:grid()},x:{grid:noGrid}}},plugins:[valLabels(v=>v+"%"),refLine(20,"objetivo máx. 20%",css("--ok"))]}),
+   lectura:"<b>Lectura:</b> hoy CoreWeave ocupa el 78% de los centros de datos; no baja del objetivo del 20% hasta 2030-2031, y solo si Merlin alquila la nueva capacidad a otros clientes. 2026-2028 son los años de más concentración.",
+   como:["Cada punto es el % de la capacidad que ocupa un solo cliente.","La zona sombreada debajo de la línea es la dependencia de CoreWeave: cuanto más área, más riesgo.","Desde 2027 son previsiones de Merlin: dependen de alquilar el resto a otros."]},
+  {tag:"Barras horizontales",t:"Plan MEGA: dónde están los 704 MW",sub:"MW de capacidad informática por ubicación tras el plan de contingencia.",
+   cfg:()=>({type:"bar",data:{labels:["Zaragoza","Lisboa","País Vasco","Madrid","Barcelona","Extremadura"],datasets:[{label:"MW",data:[240,200,118,104,22,20],backgroundColor:css("--s1"),borderRadius:4}]},
+    options:{indexAxis:"y",plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>" "+c.raw+" MW"}}},scales:{x:{beginAtZero:true,max:280,ticks:{callback:v=>v+" MW"},grid:grid()},y:{grid:noGrid}}},plugins:[valLabels(v=>v+" MW")]}),
+   lectura:"<b>Lectura:</b> Zaragoza y Lisboa suman el 63% del plan. Lisboa (200 MW, Portugal) queda fuera del decreto español: es parte del plan de contingencia para reducir exposición regulatoria.",
+   como:["Una barra por ubicación, ordenadas de mayor a menor; el largo es la capacidad.","Barras horizontales: útiles cuando los nombres son largos y quieres un ranking.","Capacidad prevista, no construida: la fase I (64 MW) se estabiliza en 2027."]},
+  {tag:"Barras apiladas horizontales",t:"Peor caso del decreto: cuánto encarece el plan",sub:"Millones de €: inversión del plan + baterías y solar que exigiría el decreto (recuperable y no recuperable).",
+   cfg:()=>({type:"bar",data:{labels:["Inversión total"],datasets:[{label:"Plan MEGA",data:[7671],backgroundColor:css("--s1"),barPercentage:.45},{label:"Baterías y solar recuperables",data:[310],backgroundColor:css("--s4"),barPercentage:.45},{label:"Baterías y solar no recuperables",data:[553],backgroundColor:css("--s8"),barPercentage:.45,borderRadius:{topRight:4,bottomRight:4}}]},
+    options:{indexAxis:"y",plugins:{legend:{position:"bottom",labels:{boxWidth:12}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${nf(c.raw)} M€`}}},scales:{x:{stacked:true,min:0,max:9000,ticks:{callback:v=>nf(v)+" M€"},grid:grid()},y:{stacked:true,grid:noGrid}}}}),
+   lectura:"<b>Lectura:</b> en el peor caso, el plan pasaría de 7.671 a 8.534 M€ (+11,3%), pero solo 553 M€ (7,2%) serían coste perdido. Molesta, pero no rompe la tesis. Y si se deroga, desaparece.",
+   como:["Una sola barra partida en tramos: el largo total es la inversión completa.","El tramo rojo es lo que de verdad se pierde; el amarillo se recupera con el tiempo.","Compara el tamaño del rojo con el total para ver el impacto real en %."]},
+  {tag:"Barras agrupadas",t:"Rentas frente a intereses: 2025 y 2030",sub:"Millones de €. Merlin prevé que las rentas crezcan más que el coste de su deuda.",
+   cfg:()=>({type:"bar",data:{labels:["2025","2030 (previsión)"],datasets:[{label:"Rentas brutas (GRI)",data:[541,1600],backgroundColor:css("--s1"),borderRadius:4},{label:"Intereses de la deuda",data:[134,317],backgroundColor:css("--s2"),borderRadius:4}]},
+    options:{plugins:{legend:{position:"bottom"},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${nf(c.raw)} M€`}}},scales:{y:{beginAtZero:true,ticks:{callback:v=>nf(v)+" M€"},grid:grid()},x:{grid:noGrid}}},plugins:[valLabels(v=>nf(v))]}),
+   lectura:"<b>Lectura:</b> las rentas cubren los intereses 4,0 veces hoy y 5,0 veces en 2030 aunque la deuda cueste más (2,7% → 3,8%). La cobertura mejora si se cumple el plan; si las rentas no llegan, el coste de la deuda sí llegará.",
+   como:["Dos barras por año: lo que ingresa (azul) y lo que paga de intereses (naranja).","Divide azul entre naranja: es la cobertura de intereses. Más de 3-4 veces es cómodo.","La barra de 2030 es una previsión de la empresa: depende de terminar y alquilar los centros de datos."]},
+  {tag:"Barras apiladas",t:"Refinanciación: de dónde sale y adónde va el dinero",sub:"Millones de €.",
+   cfg:()=>({type:"bar",data:{labels:["Fuentes","Usos"],datasets:[{label:"Emisiones ya cerradas",data:[1042,0],backgroundColor:css("--s1")},{label:"Nuevo préstamo",data:[2250,0],backgroundColor:css("--s7")},{label:"Amortizar bonos 26/27/29 y préstamo 28",data:[0,2425],backgroundColor:css("--s2")},{label:"Inversión en centros de datos",data:[0,867],backgroundColor:css("--s3")}]},
+    options:{plugins:{legend:{position:"bottom",labels:{boxWidth:12}},tooltip:{filter:i=>i.raw>0,callbacks:{label:c=>` ${c.dataset.label}: ${nf(c.raw)} M€`}}},scales:{x:{stacked:true,grid:noGrid},y:{stacked:true,beginAtZero:true,ticks:{callback:v=>nf(v)+" M€"},grid:grid()}}}}),
+   lectura:"<b>Lectura:</b> 3.292 M€ en cada columna: el 74% se usa para devolver deuda que vencía en 2026-2029 y el resto para obra. Por eso ya no tiene vencimientos relevantes hasta 2030.",
+   como:["Dos columnas de la misma altura: lo que entra (fuentes) y en qué se gasta (usos).","Cada color es una partida; compara su tamaño dentro de la columna.","Refinanciar no reduce deuda: la alarga. Lo que mejora es el plazo, no la cantidad."]}
+ ]}
+];
+
+const CALENDARIO=[
+ {f:"2026-12-10",t:"Merlin: dividendo a cuenta",d:"0,20 € por acción"},
+ {f:"2026-12-17",t:"Micron: resultados T1 fiscal 2027",d:"guía: 61.500 M$ de ingresos y 38,15 $ por acción ajustado"},
+ {f:"2026-12-23",t:"Constitución de las Cortes",d:"clave para la derogación del decreto de centros de datos"},
+ {f:"2027-02-26",t:"Merlin: resultados 2026 (aprox.)",d:"fecha habitual a finales de febrero; por confirmar"}];
+
+// ===================================================================== RENDER
+const C={};
+const ico={ok:"✓",warn:"!",bad:"✕"}, txtE={ok:"Bien",warn:"Vigilar",bad:"Alerta"};
+const main=document.getElementById("main"), tabs=document.getElementById("tabs");
+const VISTAS=[{id:"inicio",corto:"Resumen"},...FICHAS,{id:"buzon",corto:"📥 Buzón de PDF"},{id:"guia",corto:"📖 Cómo leer resultados"}];
+tabs.innerHTML=VISTAS.map(v=>`<button data-v="${v.id}">${v.corto}</button>`).join("");
+tabs.onclick=e=>{const b=e.target.closest("button");if(b)ver(b.dataset.v)};
+
+function diasHasta(f){return Math.ceil((new Date(f+"T12:00:00")-new Date())/864e5)}
+function vistaInicio(){
+  const evts=CALENDARIO.filter(e=>diasHasta(e.f)>=-1).map(e=>{const d=diasHasta(e.f);const fecha=new Date(e.f+"T12:00:00").toLocaleDateString("es-ES",{day:"numeric",month:"short",year:"numeric"});
+    return `<div class="evt"><span class="d">${d<=0?"Hoy":d===1?"Mañana":"en "+d+" días"}</span><b>${e.t}</b>${fecha} · ${e.d}</div>`}).join("");
+  const filas=FICHAS.map(f=>`<div class="emp" onclick="ver('${f.id}')"><div><span class="pill ${f.veredicto.sem}">${ico[f.veredicto.sem]} ${txtE[f.veredicto.sem]}</span> <b>${f.nombre}</b> <span class="hint">${f.ticker} · ${f.mercado}</span></div><div class="note" style="margin-top:4px">${f.veredicto.titulo}</div><div class="hint" style="margin-top:2px">${f.periodo.split(" · ")[0]} · ${f.checklist.filter(c=>c.e!=="ok").length} puntos a vigilar · <span style="color:var(--accent);font-weight:700">Ver ficha ›</span></div></div>`).join("");
+  main.innerHTML=`
+  <section class="card"><span class="tag">Tus empresas en seguimiento</span><h2>Último informe de cada una</h2>
+    <p class="sub">Semáforo: verde = los resultados refuerzan la tesis; ámbar = buenos datos con algún riesgo que vigilar; rojo = la tesis se debilita.</p>
+    ${filas}</section>
+  <section class="card"><span class="tag">Calendario</span><h2>📅 Próximas fechas</h2><div class="cal">${evts}</div>
+    <p class="hint" style="margin-top:8px">Las fechas marcadas «aprox.» se confirman semanas antes en la web de inversores de la empresa.</p></section>
+  <section class="card"><span class="tag">Cómo funciona</span><h2>Añadir un nuevo informe</h2>
+    <ol class="steps">
+      <li><b>Envíame el PDF en el chat</b>Lo leo, compruebo las cifras con la fuente oficial, busco qué ha pasado desde entonces y actualizo la ficha de esta página.</li>
+      <li><b>Si es del Ibex, pasa al Excel</b>Uso el buzón (pestaña 📥) para sacar ingresos, beneficio, deuda… y la fila se pega en la hoja Ajustes_PDF, que tiene prioridad sobre Yahoo Finance.</li>
+      <li><b>Sin mí también funciona</b>El buzón lee el PDF en tu móvil, te propone las cifras y te copia la fila lista para el Excel. No sube el archivo a ningún sitio.</li>
+    </ol></section>`;
+}
+function vistaFicha(f){
+  const kpis=f.kpis.map(k=>`<div class="kpi"><span>${k[1]}</span><b>${k[0]}</b><small>${k[2]}</small></div>`).join("");
+  const chk=f.checklist.map(c=>`<li><span class="pill ${c.e}">${ico[c.e]} ${txtE[c.e]}</span><b>${c.t}</b><p>${c.p}</p></li>`).join("");
+  const charts=f.charts.map((g,i)=>`<section class="card"><span class="tag">Gráfico ${i+1} · ${g.tag}</span><h2>${g.t}</h2><p class="sub">${g.sub}</p>
+    <div class="chart"><canvas id="ch_${f.id}_${i}"></canvas></div><p class="now">${g.lectura}</p>
+    <details><summary>Cómo leer este gráfico</summary><dl class="how"><dt>Qué es</dt><dd>${g.como[0]}</dd><dt>Cómo se lee</dt><dd>${g.como[1]}</dd><dt>Error típico</dt><dd>${g.como[2]}</dd></dl></details></section>`).join("");
+  const fu=f.fuentes.map(([t,u])=>u==="#"?`<li>${t}</li>`:`<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`).join("");
+  main.innerHTML=`
+  <section class="card"><span class="tag">${f.ticker} · ${f.mercado}</span><h2 style="font-size:19px">${f.nombre}</h2>
+    <div class="meta"><span>${f.sector}</span><span>📄 ${f.periodo}</span><span>Publicado: ${f.publicado}</span></div>
+    <div class="verd ${f.veredicto.sem}"><h3>${ico[f.veredicto.sem]} ${f.veredicto.titulo}</h3><p>${f.veredicto.texto}</p></div>
+    <p class="hint" style="margin:10px 0 0">ℹ️ ${f.doc}</p></section>
+  <section class="card"><span class="tag">Cifras clave</span><div class="kpis">${kpis}</div></section>
+  <section class="card"><span class="tag">Qué ha cambiado y qué vigilar</span><h2>Lista de comprobación</h2><ul class="check">${chk}</ul></section>
+  <div class="grid g2">${charts}</div>
+  <div class="grid g2">
+   <section class="card"><span class="tag">Fiabilidad</span><h2>Calidad del documento</h2><ul class="note">${f.calidad.map(x=>`<li>${x}</li>`).join("")}</ul></section>
+   <section class="card"><span class="tag">Tu herramienta</span><h2>Qué hacer en el Excel</h2><p class="note">${f.herramienta}</p></section>
+  </div>
+  <section class="card"><span class="tag">Fuentes</span><ul class="note">${fu}</ul></section>`;
+  Chart.defaults.color=css("--ink2");Chart.defaults.borderColor=css("--line");
+  f.charts.forEach((g,i)=>{const id=`ch_${f.id}_${i}`;if(C[id])C[id].destroy();C[id]=new Chart(document.getElementById(id),g.cfg())});
+}
+function ver(id){
+  Object.values(C).forEach(c=>c.destroy());for(const k in C)delete C[k];
+  [...tabs.children].forEach(b=>b.classList.toggle("on",b.dataset.v===id));
+  const f=FICHAS.find(x=>x.id===id);
+  if(f)vistaFicha(f);else if(id==="buzon")vistaBuzon();else if(id==="guia")vistaGuia();else vistaInicio();
+  history.replaceState(null,"","#"+id);window.scrollTo(0,0);
+}
+Chart.defaults.font.family='-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif';
+Chart.defaults.font.size=12;Chart.defaults.maintainAspectRatio=false;Chart.defaults.layout.padding={top:16,right:22,left:4};
+Chart.defaults.color=css("--ink2");Chart.defaults.borderColor=css("--line");
+
+// ===================================================================== GUÍA
+function vistaGuia(){
+  main.innerHTML=`<section class="card"><span class="tag">Aprende</span><h2>Cómo leer un informe de resultados en 5 minutos</h2>
+  <p class="sub">El orden que sigue esta página con cada empresa. Los ejemplos son de Micron y Merlin.</p>
+  <ol class="steps">
+   <li><b>¿De qué periodo hablamos?</b>Mira si es trimestre natural o fiscal. El «T3 2026» de Micron es marzo-mayo, porque su año acaba en septiembre. Y comprueba que no haya ya un informe más nuevo.</li>
+   <li><b>Interanual antes que trimestral</b>Compara con el mismo trimestre del año anterior (elimina la estacionalidad). Luego mira el trimestral para ver si el crecimiento se acelera o se frena.</li>
+   <li><b>Frente al consenso y la guía</b>El precio reacciona a la sorpresa, no al dato: lo que importa es cuánto bate o falla frente a lo esperado y qué prevé la empresa para el siguiente trimestre.</li>
+   <li><b>Márgenes</b>El margen bruto dice si la empresa tiene poder de precios; el operativo, si controla gastos. En cíclicas, un margen récord suele ser pico de ciclo.</li>
+   <li><b>Caja, no solo beneficio</b>Caja libre = caja de explotación − inversión. Es lo que paga dividendos y deuda. En SOCIMI se usa el AFFO.</li>
+   <li><b>Deuda y vencimientos</b>Deuda neta/EBITDA en empresas normales, LTV en inmobiliarias, CET1 en bancos. Y cuándo vence: Merlin no tiene vencimientos relevantes hasta 2030.</li>
+   <li><b>¿Cambia mi tesis?</b>Escribe en una línea por qué tienes la acción y comprueba si el informe lo refuerza o lo debilita. Si no cambia, no hagas nada.</li>
+  </ol></section>
+  <section class="card"><span class="tag">Glosario rápido</span><div class="tablewrap"><table><tbody>
+   <tr><td><b>GAAP / no GAAP (ajustado)</b></td><td>GAAP es el dato contable oficial; el ajustado quita partidas que la empresa considera extraordinarias. Mira los dos: si la diferencia crece cada trimestre, desconfía.</td></tr>
+   <tr><td><b>Guía (guidance)</b></td><td>Previsión de la propia empresa para el próximo periodo. Incumplirla castiga mucho la cotización.</td></tr>
+   <tr><td><b>Consenso</b></td><td>Media de las previsiones de los analistas. «Batir» = superarlo.</td></tr>
+   <tr><td><b>Capex</b></td><td>Inversión en fábricas, equipos o edificios. Necesaria para crecer, pero consume caja.</td></tr>
+   <tr><td><b>FFO / AFFO</b></td><td>Beneficio y caja recurrentes de una inmobiliaria, sin revalorizaciones de activos. Es lo que mide si el dividendo de una SOCIMI está cubierto.</td></tr>
+   <tr><td><b>LTV</b></td><td>Deuda neta ÷ valor de los inmuebles. Por debajo del 40% es cómodo; por encima del 50%, peligroso.</td></tr>
+   <tr><td><b>Rentabilidad bruta de la inversión (YoC)</b></td><td>Rentas anuales ÷ coste de construir. El 14,7% del plan MEGA es muy alto para inmobiliario: por eso Merlin apuesta por los centros de datos.</td></tr>
+   <tr><td><b>Cíclica</b></td><td>Empresa cuyos beneficios suben y bajan con el ciclo (memoria, acero, petróleo). Regla clásica: cuidado con un PER bajo cuando los márgenes están en máximos.</td></tr>
+  </tbody></table></div></section>`;
+}
+
+// ===================================================================== BUZÓN DE PDF
+const CAMPOS=[ // orden de Ajustes_PDF desde la columna C
+ ["Acciones_M","Acciones (millones)",["shares outstanding","número de acciones","acciones en circulación","number of shares","nº de acciones","diluted shares","acciones"]],
+ ["Ingresos","Ingresos",["revenue","ingresos","ventas","cifra de negocio","importe neto de la cifra","net sales","turnover","rentas brutas","gross rental income","gri"]],
+ ["BN","Beneficio neto",["net income","beneficio neto","resultado neto","net profit","beneficio atribuido","profit attributable","ffo"]],
+ ["EBITDA","EBITDA",["ebitda"]],
+ ["EBIT","EBIT",["operating income","ebit","resultado de explotación","resultado operativo","beneficio operativo","operating profit"]],
+ ["Deuda_neta","Deuda neta",["net debt","deuda neta","deuda financiera neta","net financial debt"]],
+ ["Patrimonio","Patrimonio neto",["equity","patrimonio neto","fondos propios","shareholders"]],
+ ["Activos","Activo total",["total assets","activo total","total activo"]],
+ ["FCF","Caja libre (FCF/AFFO)",["free cash flow","flujo de caja libre","fcf","affo","cash flow libre"]],
+ ["DPA","Dividendo por acción",["dividend per share","dividendo por acción","dpa","dividendo","dividend"]],
+ ["GAV","GAV (inmobiliarias)",["gav","gross asset value","valor bruto de los activos","valoración de activos"]]];
+let LINEAS=[],MILES={};
+function vistaBuzon(){
+  main.innerHTML=`
+  <section class="card"><span class="tag">📥 Buzón de resultados</span><h2>Saca las cifras de un PDF y pásalas al Excel</h2>
+   <p class="sub">El PDF se lee en tu dispositivo: no se sube a ningún sitio. La página busca las líneas con cada concepto y te muestra sus números; toca el número correcto para rellenar el campo. Revisa siempre la unidad (millones) y el periodo.</p>
+   <div class="drop" id="drop">Arrastra aquí el PDF o <label style="color:var(--accent);font-weight:700;cursor:pointer">elige un archivo<input type="file" id="pdfIn" accept="application/pdf" hidden></label><div class="hint" id="pdfInfo" style="margin-top:6px">Funciona con informes de resultados y presentaciones con texto (no con escaneos).</div></div>
+  </section>
+  <section class="card"><span class="tag">Paso 2</span><h2>Datos para la fila de Ajustes_PDF</h2>
+   <p class="sub">Importes en millones de € y de los últimos 12 meses (TTM). Si el informe es trimestral o acumulado, usa la calculadora TTM de abajo.</p>
+   <div class="form" id="form">${CAMPOS.map(([k,l])=>`<label>${l}<input data-k="${k}" inputmode="decimal" placeholder="—"></label>`).join("")}
+     <label>Trimestre<input id="fTrim" placeholder="p. ej. 4T 2026 (TTM)"></label><label>Fecha revisión<input id="fFecha"></label><label style="grid-column:span 2">Notas<input id="fNotas" placeholder="fuente y criterio (p. ej. BN = FFO)"></label></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="b primary" id="copiar">📋 Copiar fila para el Excel</button><button class="b" id="limpiar">Vaciar</button><span class="hint" id="copiado"></span></div>
+   <details><summary>Cómo pegarla en el Excel</summary><dl class="how"><dt>1.</dt><dd>Abre Analisis_Acciones.xlsx → hoja <b>Ajustes_PDF</b>.</dd><dt>2.</dt><dd>Busca la fila de la empresa y haz clic en su celda de la columna <b>C</b> (Acciones_M).</dd><dt>3.</dt><dd>Pega (Ctrl+V). Se rellenan de Acciones_M a Notas. Los valores escritos aquí tienen prioridad sobre Yahoo Finance.</dd></dl></details>
+  </section>
+  <section class="card"><span class="tag">Ayuda</span><h2>Calculadora TTM (últimos 12 meses)</h2>
+   <p class="sub">TTM = último año completo + acumulado de este año − acumulado del año anterior. Ejemplo con 9M26: año 2025 + 9M26 − 9M25.</p>
+   <div class="form"><label>Último año completo<input id="t1" inputmode="decimal"></label><label>Acumulado este año<input id="t2" inputmode="decimal"></label><label>Acumulado año anterior<input id="t3" inputmode="decimal"></label><label>Resultado TTM<input id="t4" readonly></label></div>
+   <div style="margin-top:8px"><select id="tCampo" class="b">${CAMPOS.map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select> <button class="b" id="tPasar">Pasar al campo</button></div>
+  </section>
+  <section class="card"><span class="tag">Paso 1 · Cifras encontradas</span><h2>Líneas del PDF con cada concepto</h2>
+   <div class="controls" style="margin-bottom:8px"><select id="fCampo" class="b"><option value="">Todos los conceptos</option>${CAMPOS.map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select> <input id="fTexto" placeholder="o busca una palabra (LTV, FFO…)"></div>
+   <div class="hits" id="hits"><div class="hit hint">Carga un PDF para ver aquí las líneas y sus números.</div></div>
+  </section>`;
+  document.getElementById("fFecha").value=new Date().toLocaleDateString("es-ES");
+  const inp=document.getElementById("pdfIn"),drop=document.getElementById("drop");
+  inp.onchange=()=>inp.files[0]&&leerPDF(inp.files[0]);
+  drop.ondragover=e=>{e.preventDefault();drop.classList.add("over")};drop.ondragleave=()=>drop.classList.remove("over");
+  drop.ondrop=e=>{e.preventDefault();drop.classList.remove("over");const f=e.dataTransfer.files[0];if(f)leerPDF(f)};
+  document.getElementById("fCampo").onchange=pintarHits;document.getElementById("fTexto").oninput=pintarHits;
+  document.getElementById("hits").onclick=e=>{const c=e.target.closest(".chip");if(!c)return;const el=document.querySelector(`#form input[data-k="${c.dataset.k}"]`);el.value=c.dataset.v;el.classList.add("filled");el.scrollIntoView({block:"center",behavior:"smooth"})};
+  document.getElementById("form").oninput=e=>{if(e.target.dataset.k)e.target.classList.toggle("filled",!!e.target.value)};
+  ["t1","t2","t3"].forEach(id=>document.getElementById(id).oninput=ttm);
+  document.getElementById("tPasar").onclick=()=>{const v=document.getElementById("t4").value;if(!v)return;const el=document.querySelector(`#form input[data-k="${document.getElementById("tCampo").value}"]`);el.value=v;el.classList.add("filled")};
+  document.getElementById("copiar").onclick=copiarFila;
+  document.getElementById("limpiar").onclick=()=>document.querySelectorAll("#form input[data-k]").forEach(i=>{i.value="";i.classList.remove("filled")});
+}
+function aNum(s){ // "1.234,5" "1,234.5" "(123)" "12,3%" -> número
+  if(s==null||s==="")return NaN;let t=String(s).trim().replace(/[€$%\s]/g,"");let neg=/^\(.*\)$/.test(t)||t.startsWith("-");t=t.replace(/[()\-]/g,"");
+  const lc=t.lastIndexOf(","),lp=t.lastIndexOf(".");
+  if(lc>-1&&lp>-1){t=lc>lp?t.replace(/\./g,"").replace(",","."):t.replace(/,/g,"")}
+  else if(lc>-1){t=/^\d{1,3}(,\d{3})+$/.test(t)&&!/^0,/.test(t)?t.replace(/,/g,""):t.replace(",",".")} // 1,234 = mil (en informes casi nunca hay 3 decimales)
+  else if(lp>-1){if(/^\d{1,3}(\.\d{3})+$/.test(t)&&!/^0\./.test(t))t=t.replace(/\./g,"")} // 3.482 = tres mil
+  const n=parseFloat(t);return neg?-n:n;
+}
+function aMill(n){ // número del PDF -> millones (B/billion = miles de millones)
+  const m=String(n).match(/(bn|billion|B|mn|million|M)\s*$/);const v=aNum(String(n).replace(/(bn|billion|B|mn|million|M)\s*$/,""));
+  return m?(/^(bn|billion|B)$/.test(m[1])?v*1000:v):v;
+}
+function fmtCampo(n){return isNaN(n)?"":String(Math.round(n*100)/100).replace(".",",")}
+function ttm(){const g=id=>document.getElementById(id);const a=aNum(g("t1").value),b=aNum(g("t2").value),c=aNum(g("t3").value);g("t4").value=[a,b,c].some(isNaN)?"":fmtCampo(a+b-c)}
+async function cargarPdfJs(){
+  if(window.pdfjsLib)return;
+  await new Promise((ok,ko)=>{const s=document.createElement("script");s.src=PDFJS_URL;s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
+  pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS_WORKER;
+}
+const PDFJS_URL="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js", PDFJS_WORKER="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+async function leerPDF(file){
+  const info=document.getElementById("pdfInfo");info.textContent="Leyendo "+file.name+"…";
+  try{
+    await cargarPdfJs();
+    const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;LINEAS=[];MILES={};
+    for(let p=1;p<=pdf.numPages;p++){
+      const tc=await (await pdf.getPage(p)).getTextContent();const filas={};
+      tc.items.forEach(it=>{if(!it.str.trim())return;const y=Math.round(it.transform[5]/3)*3;(filas[y]=filas[y]||[]).push(it)});
+      const pagTxt=tc.items.map(i=>i.str).join(" ").toLowerCase();MILES[p]=/miles de euros|en miles|miles de €|€ ?miles|\(miles|thousands|€ ?000|k€/.test(pagTxt)&&!/millones de euros|€ ?millones|\(millones|in millions|\$ ?millions/.test(pagTxt);
+      Object.keys(filas).sort((a,b)=>b-a).forEach(y=>{const txt=filas[y].sort((a,b)=>a.transform[4]-b.transform[4]).map(i=>i.str).join(" ").replace(/\s+/g," ").trim();if(txt)LINEAS.push({p,txt})});
+    }
+    info.innerHTML=`✓ <b>${file.name}</b>: ${pdf.numPages} páginas, ${LINEAS.length} líneas de texto.${LINEAS.length<pdf.numPages*3?" Parece un PDF escaneado o de imágenes: apenas tiene texto.":""}`;
+    const m=file.name.match(/(\d)T\s?(20\d\d)|9M(\d\d)|Q(\d)[\s-]*(20\d\d)/i);if(m&&!document.getElementById("fTrim").value)document.getElementById("fTrim").value=m[0]+" (TTM)";
+    document.getElementById("fNotas").value=document.getElementById("fNotas").value||("PDF: "+file.name);
+    pintarHits();
+  }catch(e){info.textContent="No se ha podido leer el PDF ("+e.message+"). Prueba con otro archivo o envíamelo en el chat.";}
+}
+const RE_NUM=/(?<![A-Za-z\d.,\/])\(?-?(?:\d{1,3}(?:[.,]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?)\)?(?:%|\s?(?:bn|billion|B|mn|million|M)\b)?(?![A-Za-z\d\/])/g;
+function pintarHits(){
+  const box=document.getElementById("hits");if(!LINEAS.length)return;
+  const fc=document.getElementById("fCampo").value, q=document.getElementById("fTexto").value.trim().toLowerCase();
+  const out=[],vistos=new Set();
+  LINEAS.forEach(l=>{if(vistos.has(l.p+"|"+l.txt))return;vistos.add(l.p+"|"+l.txt);const low=l.txt.toLowerCase();const nums=(l.txt.match(RE_NUM)||[]).filter(n=>/\d/.test(n)&&!/^(19|20)\d\d$/.test(n.replace(/[()]/g,"")));if(!nums.length)return;
+    if(q){if(low.includes(q))out.push({l,k:null,nums});return}
+    const imp=nums.filter(n=>!n.includes("%"));if(!imp.length)return;
+    CAMPOS.forEach(([k,lab,kw])=>{if(fc&&fc!==k)return;let pos=-1;kw.forEach(w=>{const m=low.match(new RegExp("(^|[^a-záéíóúñ])"+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"([^a-záéíóúñ]|$)","i"));if(m&&(pos<0||m.index<pos))pos=m.index});if(pos>=0)out.push({l,k,lab,nums:imp,pos})})});
+  out.sort((a,b)=>(a.k||"").localeCompare(b.k||"")||a.pos-b.pos);
+  box.innerHTML=out.length?out.slice(0,300).map(h=>`<div class="hit">${h.k?`<div class="lab">${h.lab} · pág. ${h.l.p}${MILES[h.l.p]?' · <span style="color:var(--warnt)">en miles: se divide entre 1.000</span>':""}</div>`:`<div class="lab">pág. ${h.l.p}</div>`}<div class="ln">${h.l.txt.replace(/</g,"&lt;")}</div>${h.nums.slice(0,8).map(n=>h.k?`<button class="chip" data-k="${h.k}" data-v="${fmtCampo(aMill(n)/(MILES[h.l.p]?1000:1))}">${n}</button>`:`<span class="chip" style="cursor:default">${n}</span>`).join("")}</div>`).join(""):'<div class="hit hint">No hay líneas con números para ese concepto. Prueba con otra palabra.</div>';
+}
+function copiarFila(){
+  const vals=CAMPOS.map(([k])=>document.querySelector(`#form input[data-k="${k}"]`).value.trim());
+  const fila=[...vals,document.getElementById("fTrim").value,document.getElementById("fFecha").value,document.getElementById("fNotas").value].join("\t");
+  const ok=()=>{document.getElementById("copiado").textContent="✓ Copiada: pégala en la columna C de la fila de la empresa"};
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(fila).then(ok,()=>fallback(fila,ok));else fallback(fila,ok);
+}
+function fallback(t,ok){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();ok()}
+
+ver((location.hash||"#inicio").slice(1)||"inicio");
+window.addEventListener("hashchange",()=>ver(location.hash.slice(1)||"inicio"));
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>location.reload());
+</script>
+</body>
+</html>
