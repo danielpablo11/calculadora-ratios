@@ -43,6 +43,9 @@ main{max-width:1100px;margin:0 auto;padding:12px}
 .card .sub{margin:0 0 10px;font-size:12.5px;color:var(--ink2)}
 .tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink3);margin-bottom:4px}
 .chart{position:relative;height:290px}
+.chart.sk{height:auto}
+.chart.sk svg{display:block;width:100%;overflow:visible}
+.chart.sk text{font-family:inherit;paint-order:stroke;stroke:var(--card);stroke-width:3px;stroke-linejoin:round}
 .now{margin:10px 0 0;padding:9px 11px;border-radius:9px;background:var(--bg);font-size:13.5px}
 .now b{color:var(--accent)}
 details{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
@@ -169,6 +172,11 @@ const FICHAS=[
     options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>" "+nf(c.raw,1)+"%"}}},scales:{y:{min:0,max:100,ticks:{callback:v=>v+"%"},grid:grid()},x:{grid:noGrid}}},plugins:[valLabels(v=>nf(v,1)+"%")]}),
    lectura:"<b>Lectura:</b> de vender con un 38% de margen a un 87%: subida de precios de la memoria por escasez. La guía (85,95%) es la primera bajada. En empresas cíclicas, el giro del margen es la señal que más pronto avisa del cambio de ciclo.",
    como:["Cada punto es el % de las ventas que queda tras pagar la fabricación.","Una línea que se aplana o gira hacia abajo tras una gran subida es típica de pico de ciclo.","Un margen alto no es malo; lo peligroso es pagar la acción como si fuera a durar siempre."]},
+  {tag:"Sankey",t:"De cada 100 $ de ventas, ¿cuántos llegan al beneficio?",sub:"Cuarto trimestre fiscal 2026, M$ contables (GAAP). Cada etiqueta: importe en M$ y % sobre los ingresos. Gastos operativos = I+D 1.913 + ventas y administración 859 + otros 524.",
+   sankey:{base:"rev",unit:"M$",h:300,nodes:[{id:"rev",n:"Ingresos",col:0,c:"s1"},{id:"gp",n:"Beneficio bruto",col:1,c:"ok"},{id:"cogs",n:"Coste de ventas",col:1,c:"bad"},{id:"op",n:"Rtdo. operativo",col:2,c:"ok"},{id:"opex",n:"Gastos operativos",col:2,c:"warn"},{id:"int",n:"Intereses y otros",col:2,c:"s3"},{id:"tax",n:"Impuestos",col:3,c:"bad"},{id:"net",n:"Beneficio neto",col:3,c:"ok"}],
+    links:[["rev","gp",47047],["rev","cogs",7182],["gp","op",43751],["gp","opex",3296],["op","tax",6583],["op","net",37168],["int","net",533]]},
+   lectura:"<b>Lectura:</b> de cada 100 $ que ingresa, 13 se van en fabricar, 6 en gastos operativos y 12 en impuestos; llegan 70 al beneficio neto (37.701 M$). Con costes fijos tan pequeños, una bajada de precios de la memoria cae casi entera al beneficio: es la otra cara del margen récord.",
+   como:["Los flujos van de izquierda a derecha y el grosor de cada banda es proporcional a su importe: lo que sale de una columna suma lo que entró.","Sigue la banda verde de arriba: es el dinero que sobrevive a cada paso. Las bandas rojas y naranjas son lo que se queda por el camino.","Error típico: fijarse solo en el grosor. Lee las etiquetas: cada una lleva el importe y el % sobre los ingresos."]},
   {tag:"Barras agrupadas",t:"Caja que genera y caja que invierte",sub:"Millones de $ por trimestre: caja de explotación, inversión en fábricas (capex) y caja libre (lo que queda).",
    cfg:()=>({type:"bar",data:{labels:["T4 f2025","T3 f2026","T4 f2026"],datasets:[{label:"Caja de explotación",data:[5730,25388,43973],backgroundColor:css("--s1"),borderRadius:4},{label:"Inversión (capex)",data:[4927,7084,10774],backgroundColor:css("--s2"),borderRadius:4},{label:"Caja libre",data:[803,18304,33199],backgroundColor:css("--s3"),borderRadius:4}]},
     options:{plugins:{legend:{position:"bottom",labels:{boxWidth:12}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${nf(c.raw)} M$`}}},scales:{y:{beginAtZero:true,ticks:{callback:v=>nf(v/1000)+" mil"},grid:grid()},x:{grid:noGrid}}}}),
@@ -232,11 +240,11 @@ const FICHAS=[
     options:{plugins:{legend:{position:"bottom"},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${nf(c.raw)} M€`}}},scales:{y:{beginAtZero:true,ticks:{callback:v=>nf(v)+" M€"},grid:grid()},x:{grid:noGrid}}},plugins:[valLabels(v=>nf(v))]}),
    lectura:"<b>Lectura:</b> las rentas cubren los intereses 4,0 veces hoy y 5,0 veces en 2030 aunque la deuda cueste más (2,7% → 3,8%). La cobertura mejora si se cumple el plan; si las rentas no llegan, el coste de la deuda sí llegará.",
    como:["Dos barras por año: lo que ingresa (azul) y lo que paga de intereses (naranja).","Divide azul entre naranja: es la cobertura de intereses. Más de 3-4 veces es cómodo.","La barra de 2030 es una previsión de la empresa: depende de terminar y alquilar los centros de datos."]},
-  {tag:"Barras apiladas",t:"Refinanciación: de dónde sale y adónde va el dinero",sub:"Millones de €.",
-   cfg:()=>({type:"bar",data:{labels:["Fuentes","Usos"],datasets:[{label:"Emisiones ya cerradas",data:[1042,0],backgroundColor:css("--s1")},{label:"Nuevo préstamo",data:[2250,0],backgroundColor:css("--s7")},{label:"Amortizar bonos 26/27/29 y préstamo 28",data:[0,2425],backgroundColor:css("--s2")},{label:"Inversión en centros de datos",data:[0,867],backgroundColor:css("--s3")}]},
-    options:{plugins:{legend:{position:"bottom",labels:{boxWidth:12}},tooltip:{filter:i=>i.raw>0,callbacks:{label:c=>` ${c.dataset.label}: ${nf(c.raw)} M€`}}},scales:{x:{stacked:true,grid:noGrid},y:{stacked:true,beginAtZero:true,ticks:{callback:v=>nf(v)+" M€"},grid:grid()}}}}),
-   lectura:"<b>Lectura:</b> 3.292 M€ en cada columna: el 74% se usa para devolver deuda que vencía en 2026-2029 y el resto para obra. Por eso ya no tiene vencimientos relevantes hasta 2030.",
-   como:["Dos columnas de la misma altura: lo que entra (fuentes) y en qué se gasta (usos).","Cada color es una partida; compara su tamaño dentro de la columna.","Refinanciar no reduce deuda: la alarga. Lo que mejora es el plazo, no la cantidad."]}
+  {tag:"Sankey",t:"Refinanciación: de dónde sale y adónde va el dinero",sub:"Millones de €. De izquierda a derecha: las dos fuentes, el total y los dos destinos. «Devolver deuda» = bonos 2026, 2027 y 2029 y préstamo 2028.",
+   sankey:{base:"fin",unit:"M€",h:240,nodes:[{id:"e1",n:"Emisiones cerradas",col:0,c:"s1"},{id:"pr",n:"Nuevo préstamo",col:0,c:"s7"},{id:"fin",n:"Refinanciación",col:1,c:"s4"},{id:"am",n:"Devolver deuda",col:2,c:"s2"},{id:"inv",n:"Centros de datos",col:2,c:"s3"}],
+    links:[["e1","fin",1042],["pr","fin",2250],["fin","am",2425],["fin","inv",867]]},
+   lectura:"<b>Lectura:</b> entran 3.292 M€; el 74% (2.425 M€) se usa para devolver deuda que vencía en 2026-2029 y el 26% (867 M€) para obra. Por eso ya no tiene vencimientos relevantes hasta 2030.",
+   como:["Los flujos van de izquierda a derecha y el grosor de cada banda es proporcional a su importe.","La banda ancha del centro es el total: mira cuánta parte se va a cada destino.","Refinanciar no reduce deuda: la alarga. Lo que mejora es el plazo, no la cantidad."]}
  ]}
 ];
 
@@ -276,7 +284,7 @@ function vistaFicha(f){
   const kpis=f.kpis.map(k=>`<div class="kpi"><span>${k[1]}</span><b>${k[0]}</b><small>${k[2]}</small></div>`).join("");
   const chk=f.checklist.map(c=>`<li><span class="pill ${c.e}">${ico[c.e]} ${txtE[c.e]}</span><b>${c.t}</b><p>${c.p}</p></li>`).join("");
   const charts=f.charts.map((g,i)=>`<section class="card"><span class="tag">Gráfico ${i+1} · ${g.tag}</span><h2>${g.t}</h2><p class="sub">${g.sub}</p>
-    <div class="chart"><canvas id="ch_${f.id}_${i}"></canvas></div><p class="now">${g.lectura}</p>
+    <div class="chart${g.sankey?" sk":""}">${g.sankey?`<div id="ch_${f.id}_${i}"></div>`:`<canvas id="ch_${f.id}_${i}"></canvas>`}</div><p class="now">${g.lectura}</p>
     <details><summary>Cómo leer este gráfico</summary><dl class="how"><dt>Qué es</dt><dd>${g.como[0]}</dd><dt>Cómo se lee</dt><dd>${g.como[1]}</dd><dt>Error típico</dt><dd>${g.como[2]}</dd></dl></details></section>`).join("");
   const fu=f.fuentes.map(([t,u])=>u==="#"?`<li>${t}</li>`:`<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`).join("");
   main.innerHTML=`
@@ -293,8 +301,43 @@ function vistaFicha(f){
   </div>
   <section class="card"><span class="tag">Fuentes</span><ul class="note">${fu}</ul></section>`;
   Chart.defaults.color=css("--ink2");Chart.defaults.borderColor=css("--line");
-  f.charts.forEach((g,i)=>{const id=`ch_${f.id}_${i}`;if(C[id])C[id].destroy();C[id]=new Chart(document.getElementById(id),g.cfg())});
+  SKS.length=0;
+  f.charts.forEach((g,i)=>{const id=`ch_${f.id}_${i}`;if(g.sankey){SKS.push([id,g.sankey]);drawSankey(document.getElementById(id),g.sankey);return}if(C[id])C[id].destroy();C[id]=new Chart(document.getElementById(id),g.cfg())});
 }
+
+// ---------- Sankey (SVG propio, sin librerías) ----------
+const SKS=[];
+function drawSankey(el,sk){
+  const W=Math.max(280,el.clientWidth||320),nw=10,gap=10,top=6,ml=2,rm=Math.min(96,Math.round(W*.2));
+  const N={};sk.nodes.forEach((n,i)=>N[n.id]={...n,i,in:0,out:0});
+  sk.links.forEach(([a,b,v])=>{N[a].out+=v;N[b].in+=v});
+  const ns=Object.values(N);ns.forEach(n=>n.v=Math.max(n.in,n.out));
+  const cols=Math.max(...ns.map(n=>n.col))+1,H=sk.h||300;
+  const sp=(W-ml-rm-nw)/Math.max(1,cols-1),maxc=Math.max(6,Math.floor((Math.min(sp,rm+40)-nw-8)/6));
+  const g2=v=>Number(v).toLocaleString("es-ES",{useGrouping:"always",maximumFractionDigits:0});
+  ns.forEach(n=>{const L=[];let cur="";n.n.split(" ").forEach(w=>{if(cur&&(cur+" "+w).length>maxc){L.push(cur);cur=w}else cur=cur?cur+" "+w:w});L.push(cur);n.L=L;n.lh=(L.length+1)*12.5+4});
+  const colNodes=c=>ns.filter(n=>n.col===c);
+  let k=Infinity;
+  for(let c=0;c<cols;c++){const a=colNodes(c);k=Math.min(k,(H-gap*(a.length-1))/a.reduce((s,n)=>s+n.v,0))}
+  const used=c=>colNodes(c).reduce((s,n)=>s+Math.max(n.v*k,3,n.lh)+gap,0)-gap;
+  for(let t=0;t<80&&Math.max(...[...Array(cols).keys()].map(used))>H;t++)k*=.95;
+  let Hs=0;
+  for(let c=0;c<cols;c++){let y=top;colNodes(c).forEach(n=>{n.x=ml+c*sp;n.y=y;n.h=Math.max(n.v*k,3);y+=Math.max(n.h,n.lh)+gap});Hs=Math.max(Hs,y-gap)}
+  const fmt=v=>g2(v)+" "+sk.unit,base=N[sk.base].v,pc=v=>{const r=v/base;return nf(r*100,r<.1?1:0)+"%"};
+  const lk=sk.links.map(([a,b,v])=>({a:N[a],b:N[b],v,w:Math.max(v*k,1)}));
+  ns.forEach(n=>{n.so=0;n.to=0});
+  [...lk].sort((p,q)=>p.b.y-q.b.y).forEach(l=>{l.y0=l.a.y+l.a.so;l.a.so+=l.w});
+  [...lk].sort((p,q)=>p.a.y-q.a.y).forEach(l=>{l.y1=l.b.y+l.b.to;l.b.to+=l.w});
+  let g="";
+  lk.forEach(l=>{const x0=l.a.x+nw,x1=l.b.x,xm=(x0+x1)/2,y0=l.y0+l.w/2,y1=l.y1+l.w/2;
+    g+=`<path d="M${x0},${y0} C${xm},${y0} ${xm},${y1} ${x1},${y1}" fill="none" stroke="${css("--"+l.b.c)}" stroke-opacity=".38" stroke-width="${l.w}"><title>${l.a.n} → ${l.b.n}: ${fmt(l.v)} (${pc(l.v)})</title></path>`});
+  ns.forEach(n=>{const tx=n.x+nw+5,cy=n.y+Math.max(n.h,n.lh)/2,y0=cy-(n.L.length+1)*12.5/2+10;
+    g+=`<rect x="${n.x}" y="${n.y}" width="${nw}" height="${n.h}" rx="2" fill="${css("--"+n.c)}"><title>${n.n}: ${fmt(n.v)} (${pc(n.v)})</title></rect>`;
+    n.L.forEach((t,i)=>{g+=`<text x="${tx}" y="${y0+i*12.5}" font-size="11" font-weight="700" fill="${css("--ink")}">${t}</text>`});
+    g+=`<text x="${tx}" y="${y0+n.L.length*12.5}" font-size="10.5" fill="${css("--ink2")}">${g2(n.v)} · ${pc(n.v)}</text>`});
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${Hs+6}" height="${Hs+6}" role="img" aria-label="Diagrama de Sankey">${g}</svg>`;
+}
+let _skT;addEventListener("resize",()=>{clearTimeout(_skT);_skT=setTimeout(()=>SKS.forEach(([id,sk])=>{const e=document.getElementById(id);if(e)drawSankey(e,sk)}),150)});
 function ver(id){
   Object.values(C).forEach(c=>c.destroy());for(const k in C)delete C[k];
   [...tabs.children].forEach(b=>b.classList.toggle("on",b.dataset.v===id));
@@ -327,6 +370,7 @@ function vistaGuia(){
    <tr><td><b>FFO / AFFO</b></td><td>Beneficio y caja recurrentes de una inmobiliaria, sin revalorizaciones de activos. Es lo que mide si el dividendo de una SOCIMI está cubierto.</td></tr>
    <tr><td><b>LTV</b></td><td>Deuda neta ÷ valor de los inmuebles. Por debajo del 40% es cómodo; por encima del 50%, peligroso.</td></tr>
    <tr><td><b>Rentabilidad bruta de la inversión (YoC)</b></td><td>Rentas anuales ÷ coste de construir. El 14,7% del plan MEGA es muy alto para inmobiliario: por eso Merlin apuesta por los centros de datos.</td></tr>
+   <tr><td><b>Diagrama de Sankey</b></td><td>Gráfico de flujos: el grosor de cada banda es proporcional a su importe. Sirve para ver adónde va cada euro (de ingresos a beneficio, o de la financiación a sus usos).</td></tr>
    <tr><td><b>Cíclica</b></td><td>Empresa cuyos beneficios suben y bajan con el ciclo (memoria, acero, petróleo). Regla clásica: cuidado con un PER bajo cuando los márgenes están en máximos.</td></tr>
   </tbody></table></div></section>`;
 }
